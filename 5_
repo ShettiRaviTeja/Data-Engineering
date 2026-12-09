@@ -1,0 +1,35 @@
+# Incremental Loading
+- Incremental Loading is a data-loading technique in which we load only new or modified records from the source system into the target system instead of loading the entire dataset every time.
+- In simple words:
+    Imagine an e-commerce company has 10 lakh customer records.
+    Today, only 500 new customers have registered and 200 existing customers have updated their details.
+    Instead of loading all 10 lakh records again, we load only:
+    - 500 new records.
+    - 200 updated records.
+    That is Incremental Loading.
+
+## Why do we need incremental loading?
+- Suppose we have a source database containing 10 lakh records.
+- We need to transfer this data into a Data Warehouse every day.
+- There are two approaches.
+
+1. Full Loading
+- Every time the pipeline runs, we load all 10 lakh records.
+- Problems:
+    - More processing time.
+    - Higher resource consumption.
+    - Increased network usage.
+    - Unnecessary data processing.
+2. Incremental Loading
+- We load only the records that are new or modified.
+- Advantages:
+    - Less processing time.
+    - Reduced resource consumption.
+    - Faster pipeline execution.
+    - Efficient handling of large datasets.
+- Important: Incremental loading is especially useful when dealing with large datasets that receive frequent updates.
+
+## How does incremental loading work?
+- Suppose we have a source table named Employees.
+- Initial Load: We perform the initial load and insert all three records into the target table.
+- We also maintain a value called a Watermark.
