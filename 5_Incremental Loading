@@ -33,3 +33,67 @@
 - Suppose we have a source table named Employees.
 - Initial Load: We perform the initial load and insert all three records into the target table.
 - We also maintain a value called a Watermark.
+
+- Suppose the watermark value is '2026-12-01'.
+- Then we will load the data which is greater than this value.
+- Example:
+            SELECT *
+            FROM Employees
+            WHERE updated_date > '2026-12-01';
+- We should insert the new record and update the existing one without inserting it again. For that, we will use UPSERT(INSERT + UPDATE).
+- Commonly implemented using MERGE.
+- Example:
+            MERGE INTO Target_Employees AS T
+            USING Source_Employees AS S
+            ON T.emp_id = S.emp_id
+            
+            WHEN MATCHED THEN
+                UPDATE SET
+                    T.name = S.name,
+                    T.salary = S.salary
+            
+            WHEN NOT MATCHED THEN
+                INSERT (emp_id, name, salary)
+                VALUES (S.emp_id, S.name, S.salary);
+
+## What is a Watermark in Incremental Loading?
+- A Watermark is a value used to identify how far the previous successful data load has progressed.
+- It helps determine which records need to be extracted during the next pipeline execution.
+- Common watermark columns include:
+    - updated_date
+    - created_date
+    - last_modified_timestamp
+    - Increasing numerical IDs.
+- After successfully loading the data, we update the watermark to the latest successfully processed value.
+
+### Where do we store the watermark?
+- Usually, organizations maintain a separate metadata or control table.
+- It contains the Table_Name and Last_Loaded_Value.
+- This allows different source tables to maintain different watermarks.
+- Important: Update the watermark only after the corresponding data load has succeeded. Otherwise, records could be skipped.
+
+## Different Approaches to Incremental Loading
+### A. Timestamp-Based Incremental Loading
+- The source table contains a column such as: last_modified_timestamp.
+- We extract records using:
+    SELECT *
+    FROM Employees
+    WHERE last_modified_timestamp > @LastWatermark;
+- Limitation: It depends on the source system correctly maintaining the timestamp whenever a record changes.
+### B. ID-Based Incremental Loading
+- Sometimes the source table has an auto-incrementing ID.
+- Example: Previous Maximum ID: Last_Max_ID = 1000
+- Execution: 
+    SELECT *
+    FROM Employees
+    WHERE emp_id > 1000;
+- Limitation: This approach generally identifies new records, but it cannot detect updates to existing records.
+### C. Change Data Capture (CDC):
+- It is a technique used to identify changes happening in the source database.
+- It can capture:
+    - INSERT operations.
+    - UPDATE operations.
+    - DELETE operations.
+- CDC captures these changes and makes them available to the downstream pipeline.
+- Unlike timestamp-based loading, CDC can also capture deletions when properly configured.
+- Interview point: CDC is useful when we need to capture all types of database changes, including inserts, updates, and deletes.
