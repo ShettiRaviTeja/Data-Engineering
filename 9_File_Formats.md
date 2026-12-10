@@ -6,7 +6,7 @@
   - Good for retrieving complete records.
   - Suitable for transactional workloads.
   - Useful when applications frequently access entire rows.
-Examples:
+- Examples:
   - CSV
   - JSON
   - Avro
