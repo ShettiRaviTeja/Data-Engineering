@@ -18,7 +18,7 @@
   - Faster analytical queries when only selected columns are needed.
   - Better compression.
   - Efficient aggregation and filtering.
-Examples:
+- Examples:
   - Parquet
   - ORC
  
